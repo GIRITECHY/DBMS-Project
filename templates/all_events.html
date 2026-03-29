@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Public Events{% endblock %}
+
+{% block content %}
+<section class="px-4 pb-8 pt-10 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1.1fr,0.9fr]">
+        <div class="section-reveal rounded-[2.2rem] bg-ink px-7 py-10 text-mist shadow-ambient sm:px-10 sm:py-12">
+            <div class="eyebrow text-[#f8b28d]">Event catalog</div>
+            <h1 class="mt-4 max-w-xl text-4xl font-semibold sm:text-5xl">Find the next event worth showing up for.</h1>
+            <p class="mt-5 max-w-lg text-sm leading-8 text-white/72 sm:text-base">
+                Browse upcoming college activities across technical, cultural, sports, seminar, and workshop categories with a cleaner discovery experience.
+            </p>
+        </div>
+        <div class="section-reveal-delay surface-panel rounded-[2.2rem] p-6 sm:p-8">
+            <div class="eyebrow text-brand">Filter events</div>
+            <form method="GET" action="{{ url_for('all_events') }}" class="mt-5 grid gap-4">
+                <div>
+                    <label for="search" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Search</label>
+                    <input id="search" type="text" name="search" value="{{ search }}" placeholder="Search by event name" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                </div>
+                <div>
+                    <label for="category" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Category</label>
+                    <select id="category" name="category" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                        <option value="">All Categories</option>
+                        <option value="Technical" {% if category == 'Technical' %}selected{% endif %}>Technical</option>
+                        <option value="Cultural" {% if category == 'Cultural' %}selected{% endif %}>Cultural</option>
+                        <option value="Sports" {% if category == 'Sports' %}selected{% endif %}>Sports</option>
+                        <option value="Workshop" {% if category == 'Workshop' %}selected{% endif %}>Workshop</option>
+                        <option value="Seminar" {% if category == 'Seminar' %}selected{% endif %}>Seminar</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+                    <button type="submit" class="btn btn-primary">
+                        Apply Filters
+                    </button>
+                    <a href="{{ url_for('all_events') }}" class="btn btn-ghost">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+        {% if events %}
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div class="section-reveal">
+                <div class="eyebrow text-brand">Results</div>
+                <h2 class="mt-3 text-3xl font-semibold text-ink">{{ events|length }} event{{ '' if events|length == 1 else 's' }} currently visible</h2>
+            </div>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {% for event in events %}
+            <article class="section-reveal hover-lift group overflow-hidden rounded-[2rem] border border-[rgba(114,75,47,0.12)] bg-[rgba(255,250,245,0.9)] shadow-[0_18px_50px_rgba(74,48,29,0.08)]">
+                <div class="relative overflow-hidden px-6 py-6 text-white
+                    {% if event.category == 'Technical' %}bg-[linear-gradient(135deg,#1f2937_0%,#0f766e_100%)]
+                    {% elif event.category == 'Cultural' %}bg-[linear-gradient(135deg,#7c2d12_0%,#b85c38_100%)]
+                    {% elif event.category == 'Sports' %}bg-[linear-gradient(135deg,#14532d_0%,#0f766e_100%)]
+                    {% elif event.category == 'Workshop' %}bg-[linear-gradient(135deg,#0f172a_0%,#b85c38_100%)]
+                    {% else %}bg-[linear-gradient(135deg,#374151_0%,#6b7280_100%)]{% endif %}">
+                    <div class="absolute right-[-2rem] top-[-2rem] h-28 w-28 rounded-full border border-white/10"></div>
+                    <div class="eyebrow text-white/68">{{ event.category }}</div>
+                    <h3 class="mt-4 max-w-[15rem] text-3xl font-semibold leading-tight">{{ event.event_name }}</h3>
+                </div>
+
+                <div class="p-6">
+                    <p class="min-h-[5.5rem] text-sm leading-7 text-ink/70">
+                        {{ event.description or 'No description provided for this event yet.' }}
+                    </p>
+
+                    <div class="mt-6 space-y-3 text-sm text-ink/68">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-1 h-2.5 w-2.5 rounded-full bg-brand"></span>
+                            <span>{{ event.event_date.strftime('%B %d, %Y - %I:%M %p') if event.event_date else 'Date TBD' }}</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-1 h-2.5 w-2.5 rounded-full bg-sea"></span>
+                            <span>{{ event.venue or 'Venue TBD' }}</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-1 h-2.5 w-2.5 rounded-full bg-ink"></span>
+                            <span>Status: {{ event.status }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                        <a href="{{ url_for('event_details', event_id=event.id) }}" class="btn btn-secondary px-5 py-3 text-[0.7rem]">
+                            View Details
+                        </a>
+                        {% if session.get('role') not in ['admin', 'organizer'] and event.status == 'Upcoming' %}
+                        <a href="{{ url_for('register_event', event_id=event.id) }}" class="btn btn-soft px-5 py-3 text-[0.7rem] w-full sm:w-auto text-center">
+                            Register Interest
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="section-reveal surface-panel rounded-[2.4rem] px-8 py-16 text-center">
+            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand/10 text-brand">
+                <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="mt-6 text-3xl font-semibold text-ink">No events matched your filters</h2>
+            <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-ink/65">
+                Try another search term or reset the filters to view the full event catalog.
+            </p>
+            <a href="{{ url_for('all_events') }}" class="btn btn-secondary mt-8">
+                Clear Filters
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Event Details - {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<section class="px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.1fr,0.9fr]">
+        <div class="section-reveal rounded-[2.4rem] bg-[linear-gradient(180deg,#fffaf5_0%,#f1e5dc_100%)] p-7 shadow-[0_18px_50px_rgba(74,48,29,0.08)] sm:p-10">
+            <div class="eyebrow text-brand">{{ event.category }} Event</div>
+            <h1 class="mt-4 text-4xl font-semibold text-ink sm:text-5xl">{{ event.event_name }}</h1>
+            <p class="mt-5 max-w-xl text-sm leading-8 text-ink/68">
+                {{ event.description or 'No further description has been provided for this event.' }}
+            </p>
+
+            <div class="mt-10 grid gap-4 sm:grid-cols-2">
+                <div class="surface-panel rounded-[1.7rem] p-5">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">Status</div>
+                    <p class="mt-2 text-xl font-bold text-ink">
+                        <span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em]
+                            {% if event.status == 'Upcoming' %}bg-brand/10 text-brand
+                            {% elif event.status == 'Ongoing' %}bg-sea/10 text-sea
+                            {% elif event.status == 'Completed' %}bg-ink/8 text-ink
+                            {% else %}bg-danger/10 text-danger{% endif %}">
+                            {{ event.status }}
+                        </span>
+                    </p>
+                </div>
+                <div class="surface-panel rounded-[1.7rem] p-5">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-sea">Organizer</div>
+                    <p class="mt-2 text-sm leading-7 font-bold text-ink">{{ event.organizer_name or 'Unassigned' }}</p>
+                    {% if event.organizer_phone %}
+                    <p class="mt-1 flex items-center gap-2 text-xs font-semibold text-ink/70">
+                        <svg class="h-4 w-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        {{ event.organizer_phone }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mt-8 flex gap-4">
+                <a href="{{ url_for('all_events') }}" class="btn btn-soft">← Back to Events</a>
+                {% if session.get('role') not in ['admin', 'organizer'] and event.status == 'Upcoming' %}
+                <a href="{{ url_for('register_event', event_id=event.id) }}" class="btn btn-primary">
+                    Register Now
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="section-reveal-delay surface-panel rounded-[2.4rem] p-6 sm:p-10 flex flex-col justify-between">
+            <div>
+                <div class="eyebrow text-brand">Event Info</div>
+                <h2 class="mt-3 text-3xl font-semibold text-ink">Logistics & Capacity</h2>
+
+                <div class="mt-8 space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Date & Time</div>
+                            <div class="mt-1 font-semibold text-ink">{{ event.event_date.strftime('%B %d, %Y - %I:%M %p') if event.event_date else 'To Be Determined' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sea/10 text-sea">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Location</div>
+                            <div class="mt-1 font-semibold text-ink">{{ event.venue or 'To Be Announced' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f8b28d]/20 text-brand">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Entry Fee</div>
+                            <div class="mt-1 font-semibold text-ink">
+                                {% if event.fee and event.fee > 0 %}
+                                    ₹{{ "%.2f"|format(event.fee) }}
+                                {% else %}
+                                    <span class="text-sea">Free</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f8b28d]/20 text-brand">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Engagement</div>
+                            <div class="mt-1 flex items-end gap-2 text-ink">
+                                <span class="text-3xl font-extrabold">{{ registered_count }}</span>
+                                <span class="mb-1 text-sm font-semibold">students registered</span>
+                            </div>
+                            {% if event.max_participants %}
+                            <div class="mt-2 text-xs font-bold text-ink/45">
+                                {{ event.max_participants - registered_count }} spots remaining 
+                                (limit {{ event.max_participants }})
+                            </div>
+                            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-ink/5">
+                                <div class="h-full bg-brand" style="width: {{ (registered_count / event.max_participants * 100)|round }}%"></div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if session.get('role') in ['admin', 'organizer'] %}
+            <div class="mt-8">
+                <div class="eyebrow text-brand mb-4">Registration List</div>
+                <div class="overflow-hidden rounded-2xl border border-ink/10">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-left text-xs bg-white/30">
+                            <thead class="bg-ink/5 text-ink/40">
+                                <tr>
+                                    <th class="px-4 py-3 font-extrabold uppercase tracking-wider">Name & Email</th>
+                                    <th class="px-4 py-3 font-extrabold uppercase tracking-wider">College & Dept</th>
+                                    <th class="px-4 py-3 font-extrabold uppercase tracking-wider">Proofs</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-ink/5">
+                                {% for reg in registrations %}
+                                <tr>
+                                    <td class="px-4 py-3">
+                                        <div class="font-bold text-ink">{{ reg.student_name }}</div>
+                                        <div class="text-ink/60">{{ reg.email }}</div>
+                                    </td>
+                                    <td class="px-4 py-3 text-ink/65">
+                                        <div>{{ reg.college }} ({{ reg.college_code }})</div>
+                                        <div class="text-[0.65rem] font-bold uppercase text-brand/70">{{ reg.department }}</div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-col gap-1">
+                                            <a href="{{ url_for('static', filename=reg.id_proof_path) }}" target="_blank" class="text-brand font-bold hover:underline">ID Proof</a>
+                                            {% if reg.transaction_proof_path %}
+                                            <a href="{{ url_for('static', filename=reg.transaction_proof_path) }}" target="_blank" class="text-sea font-bold hover:underline">Payment Proof</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if not registrations %}
+                                <tr>
+                                    <td colspan="3" class="px-4 py-8 text-center text-ink/40">No students registered yet.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="mt-8 rounded-2xl bg-white/50 p-5 border border-ink/5 text-sm text-ink/65">
+                {% if session.get('role') == 'admin' %}
+                    <span class="font-bold text-ink">Admin insight:</span> You can verify these numbers against the global registrations log.
+                {% elif session.get('role') == 'organizer' %}
+                    <span class="font-bold text-ink">Organizer note:</span> Make sure there are enough resources for the expected capacity.
+                {% else %}
+                    <span class="font-bold text-ink">Student tip:</span> Secure your spot early as events can hit their capacity limits very quickly.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

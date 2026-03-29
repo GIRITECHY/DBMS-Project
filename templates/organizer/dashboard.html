@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Organizer Dashboard{% endblock %}
+
+{% block content %}
+<section class="px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+        <div class="section-reveal rounded-[2.3rem] bg-[linear-gradient(135deg,#1f2937_0%,#0f766e_100%)] px-7 py-10 text-white shadow-ambient sm:px-10">
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <div class="eyebrow text-white/60">Organizer workspace</div>
+                    <h1 class="mt-4 max-w-3xl text-4xl font-semibold sm:text-5xl">Track every event you own from one cleaner control surface.</h1>
+                    <p class="mt-5 max-w-2xl text-sm leading-8 text-white/72 sm:text-base">
+                        Review upcoming sessions, confirm venues, and monitor status from a table that stays readable on smaller screens.
+                    </p>
+                </div>
+                <div class="rounded-full border border-white/14 bg-white/8 px-5 py-3 text-xs font-extrabold uppercase tracking-[0.18em] text-white/85">
+                    Active organizer
+                </div>
+            </div>
+        </div>
+
+        <div class="section-reveal-delay mt-8 surface-panel overflow-hidden rounded-[2.2rem]">
+            <div class="flex flex-col gap-3 border-b border-[rgba(114,75,47,0.12)] px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <div class="eyebrow text-brand">Assigned slate</div>
+                    <h2 class="mt-3 text-3xl font-semibold text-ink">Events managed by you</h2>
+                </div>
+            </div>
+
+            {% if events %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="bg-[rgba(15,118,110,0.06)] text-ink/50">
+                        <tr>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em]">Event</th>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em]">Schedule</th>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em]">Venue</th>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em]">Status</th>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em]">Capacity</th>
+                            <th class="px-6 py-4 font-extrabold uppercase tracking-[0.16em] text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr class="border-t border-[rgba(114,75,47,0.08)]">
+                            <td class="px-6 py-5">
+                                <div class="font-semibold text-ink">{{ event.event_name }}</div>
+                                <div class="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-ink/45">{{ event.category }}</div>
+                            </td>
+                            <td class="px-6 py-5 text-ink/65">{{ event.event_date.strftime('%b %d, %Y %I:%M %p') if event.event_date else 'TBD' }}</td>
+                            <td class="px-6 py-5 text-ink/65">{{ event.venue or 'Venue TBD' }}</td>
+                            <td class="px-6 py-5">
+                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em]
+                                    {% if event.status == 'Upcoming' %}bg-brand/10 text-brand
+                                    {% elif event.status == 'Ongoing' %}bg-sea/10 text-sea
+                                    {% elif event.status == 'Completed' %}bg-ink/8 text-ink
+                                    {% else %}bg-danger/10 text-danger{% endif %}">
+                                    {{ event.status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5 text-ink/65">-- / {{ event.max_participants or 'Unlimited' }}</td>
+                            <td class="px-6 py-5 text-right">
+                                <a href="{{ url_for('feature_placeholder', feature_key='organizer_manage') }}" class="btn btn-sea px-4 py-2 text-[0.68rem]">
+                                    Manage
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="px-6 py-16 text-center">
+                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-sea/10 text-sea">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m8 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="mt-6 text-3xl font-semibold text-ink">No assigned events yet</h2>
+                <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-ink/65">You currently do not have any organizer-owned events. Contact the admin to get assigned.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

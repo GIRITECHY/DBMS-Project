@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <div class="absolute inset-x-0 top-0 -z-10 h-[42rem] bg-noise opacity-40"></div>
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-end">
+        <div class="section-reveal relative overflow-hidden rounded-[2rem] bg-ink px-6 py-12 text-mist shadow-ambient sm:px-10 sm:py-14 lg:min-h-[38rem] lg:px-12">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(184,92,56,0.34),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(15,118,110,0.25),transparent_32%)]"></div>
+            <div class="absolute -right-16 top-16 h-52 w-52 rounded-full border border-white/10"></div>
+            <div class="absolute bottom-10 right-10 h-24 w-24 rounded-full bg-white/5 pulse-ring"></div>
+
+            <div class="relative z-10 max-w-2xl">
+                <div class="eyebrow text-[#f8b28d]">College Event Management System</div>
+                <h1 class="mt-5 max-w-xl text-5xl font-semibold leading-[1.02] sm:text-6xl lg:text-7xl">
+                    Campus events with a stronger visual pulse.
+                </h1>
+                <p class="mt-6 max-w-lg text-base leading-8 text-white/74 sm:text-lg">
+                    Discover technical showcases, cultural nights, workshops, and sports fixtures through a cleaner, faster, more atmospheric student experience.
+                </p>
+
+                <div class="mt-10 flex justify-center">
+                    <a href="{{ url_for('all_events') }}" class="btn btn-primary px-10 py-5 text-sm scale-110 hover:scale-115 transition-transform">
+                        Register for Events Now
+                    </a>
+                </div>
+
+                <div class="mt-12 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
+                    <div>
+                        <div class="text-3xl font-extrabold">2</div>
+                        <div class="mt-2 text-sm uppercase tracking-[0.18em] text-white/55">Roles supported</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold">5</div>
+                        <div class="mt-2 text-sm uppercase tracking-[0.18em] text-white/55">Event categories</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold">1</div>
+                        <div class="mt-2 text-sm uppercase tracking-[0.18em] text-white/55">Unified platform</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-reveal-delay grid gap-6">
+            <div class="surface-panel hover-lift relative overflow-hidden rounded-[2rem] p-7 sm:p-8">
+                <div class="eyebrow text-brand">Live atmosphere</div>
+                <h2 class="mt-4 max-w-sm text-3xl font-semibold text-ink">A landing experience that feels more like a festival poster than an admin template.</h2>
+                <div class="mt-7 grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-[1.6rem] bg-brand/8 p-5">
+                        <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">Public</div>
+                        <p class="mt-3 text-sm leading-7 text-ink/70">Browse events and register instantly with just your basic details—no account needed.</p>
+                    </div>
+                    <div class="rounded-[1.6rem] bg-sea/8 p-5">
+                        <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-sea">Organizers</div>
+                        <p class="mt-3 text-sm leading-7 text-ink/70">Manage your event slate with cleaner tables, status cues, and action points.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="surface-panel hover-lift overflow-hidden rounded-[2rem] p-7">
+                    <div class="eyebrow text-brand">Motion</div>
+                    <h3 class="mt-4 text-2xl font-semibold text-ink">Ambient animated layers</h3>
+                    <p class="mt-4 text-sm leading-7 text-ink/68">Soft drifting light, section reveals, and subtle hover lift add energy without making the interface noisy.</p>
+                </div>
+                <div class="surface-panel hover-lift overflow-hidden rounded-[2rem] p-7">
+                    <div class="eyebrow text-sea">Responsive</div>
+                    <h3 class="mt-4 text-2xl font-semibold text-ink">Poster scale on desktop, calm stacks on mobile</h3>
+                    <p class="mt-4 text-sm leading-7 text-ink/68">Layouts collapse cleanly, tap targets stay large, and typography remains readable on smaller screens.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="px-4 py-8 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.85fr,1.15fr]">
+        <div class="section-reveal surface-panel rounded-[2rem] p-8">
+            <div class="eyebrow text-brand">Why it works</div>
+            <h2 class="mt-4 text-3xl font-semibold text-ink">The system now has a visual idea, not just components.</h2>
+            <p class="mt-5 text-sm leading-7 text-ink/68">
+                Warm editorial tones, quieter surfaces, larger headings, and stronger spacing shift the project away from generic Tailwind dashboard styling.
+            </p>
+        </div>
+
+        <div class="section-reveal-delay grid gap-6 md:grid-cols-3">
+            <article class="surface-panel hover-lift rounded-[2rem] p-7">
+                <div class="eyebrow text-brand">Discover</div>
+                <h3 class="mt-4 text-2xl font-semibold text-ink">Events stay readable</h3>
+                <p class="mt-4 text-sm leading-7 text-ink/68">Search, filters, and event metadata are more legible and less cramped across viewport sizes.</p>
+            </article>
+            <article class="surface-panel hover-lift rounded-[2rem] p-7">
+                <div class="eyebrow text-sea">Operate</div>
+                <h3 class="mt-4 text-2xl font-semibold text-ink">Dashboards feel calmer</h3>
+                <p class="mt-4 text-sm leading-7 text-ink/68">Admins and organizers get cleaner status blocks with less visual clutter.</p>
+            </article>
+            <article class="surface-panel hover-lift rounded-[2rem] p-7">
+                <div class="eyebrow text-brand">Convert</div>
+                <h3 class="mt-4 text-2xl font-semibold text-ink">Auth pages carry the same mood</h3>
+                <p class="mt-4 text-sm leading-7 text-ink/68">Registration and login screens now feel connected to the product, not detached forms.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+    <div class="section-reveal mx-auto max-w-7xl overflow-hidden rounded-[2.4rem] bg-[linear-gradient(135deg,#b85c38_0%,#8f4326_40%,#1f2937_100%)] px-7 py-10 text-white shadow-ambient sm:px-10 sm:py-12 lg:flex lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+            <div class="eyebrow text-white/70">Ready to use</div>
+            <h2 class="mt-4 text-4xl font-semibold">Start browsing events and register instantly in a layout built to scale well.</h2>
+        </div>
+        <div class="mt-8 flex flex-col gap-4 sm:flex-row lg:mt-0">
+            <a href="{{ url_for('all_events') }}" class="btn bg-white px-6 py-3.5 !text-ink hover:bg-sand">Browse events</a>
+            {% if not session.get('user_id') %}
+            <a href="{{ url_for('login') }}" class="btn rounded-full border border-white/25 px-6 py-3.5 text-white hover:bg-white/10">Sign in</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

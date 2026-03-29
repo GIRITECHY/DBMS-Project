@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Event Management System{% endblock %} | College Event Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --bg: #0b1121;
+            --bg-soft: #151e32;
+            --ink: #f0f6fc;
+            --ink-muted: #8b949e;
+            --panel: rgba(21, 30, 50, 0.78);
+            --panel-strong: rgba(21, 30, 50, 0.92);
+            --line: rgba(56, 189, 248, 0.15);
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --accent-soft: rgba(56, 189, 248, 0.18);
+            --secondary: #818cf8;
+            --secondary-soft: rgba(129, 140, 248, 0.12);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        html.dark {
+            --bg: #020617;
+            --bg-soft: #0f172a;
+            --ink: #e2e8f0;
+            --ink-muted: #94a3b8;
+            --panel: rgba(15, 23, 42, 0.78);
+            --panel-strong: rgba(15, 23, 42, 0.92);
+            --line: rgba(56, 189, 248, 0.1);
+            --accent-soft: rgba(56, 189, 248, 0.15);
+            --secondary-soft: rgba(129, 140, 248, 0.16);
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.14), transparent 26%),
+                linear-gradient(180deg, #0b1121 0%, #0d1527 44%, #111a30 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 220ms ease, color 220ms ease;
+        }
+
+        html.dark body {
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 26%),
+                radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.12), transparent 24%),
+                linear-gradient(180deg, #020617 0%, #060b19 48%, #0a1128 100%);
+        }
+
+        h1, h2, h3, .font-display { font-family: 'Fraunces', serif; }
+
+        .site-shell {
+            position: relative;
+            isolation: isolate;
+        }
+
+        .site-shell::before,
+        .site-shell::after {
+            content: "";
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(70px);
+            opacity: 0.55;
+            z-index: -2;
+            animation: drift 16s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .site-shell::before {
+            width: 22rem;
+            height: 22rem;
+            top: 4rem;
+            left: -8rem;
+            background: rgba(56, 189, 248, 0.16);
+        }
+
+        .site-shell::after {
+            width: 24rem;
+            height: 24rem;
+            right: -8rem;
+            bottom: 5rem;
+            background: rgba(129, 140, 248, 0.14);
+            animation-delay: -6s;
+        }
+
+        .mesh-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 72%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        html.dark .mesh-overlay {
+            background-image:
+                linear-gradient(rgba(226, 232, 240, 0.032) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(226, 232, 240, 0.032) 1px, transparent 1px);
+        }
+
+        .glass-panel {
+            background: var(--panel);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+        }
+
+        .surface-panel {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-toggle {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            color: var(--ink);
+        }
+
+        .field-shell {
+            border: 1px solid var(--line);
+            background: color-mix(in srgb, var(--panel-strong) 86%, white 14%);
+            color: var(--ink);
+        }
+
+        .field-shell::placeholder {
+            color: color-mix(in srgb, var(--ink) 48%, transparent 52%);
+        }
+
+        .field-shell:focus {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 9999px;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-secondary {
+            background: var(--ink);
+            color: #0b1121;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            border: 1px solid var(--line);
+            background: color-mix(in srgb, var(--panel-strong) 72%, white 28%);
+            color: var(--ink);
+        }
+
+        .btn-ghost:hover {
+            background: color-mix(in srgb, var(--accent-soft) 60%, var(--panel-strong) 40%);
+            border-color: rgba(56, 189, 248, 0.24);
+            color: var(--accent-dark);
+        }
+
+        .btn-soft {
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+        }
+
+        .btn-soft:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-sea {
+            border: 1px solid rgba(129, 140, 248, 0.22);
+            background: rgba(129, 140, 248, 0.1);
+            color: var(--secondary);
+        }
+
+        .btn-sea:hover {
+            background: var(--secondary);
+            color: #fff;
+        }
+
+        .btn-danger {
+            border: 1px solid rgba(239, 68, 68, 0.18);
+            background: rgba(239, 68, 68, 0.08);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-disabled {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: color-mix(in srgb, var(--ink) 38%, transparent 62%);
+            cursor: not-allowed;
+        }
+
+        .eyebrow {
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .section-reveal {
+            animation: revealUp 0.8s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        .section-reveal-delay {
+            animation: revealUp 1s cubic-bezier(.22,1,.36,1) both;
+            animation-delay: 0.12s;
+        }
+
+        .float-slow {
+            animation: floatSlow 8s ease-in-out infinite;
+        }
+
+        .pulse-ring {
+            animation: pulseRing 2.8s ease-out infinite;
+        }
+
+        .hover-lift {
+            transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .bg-noise {
+            background-image: radial-gradient(rgba(240, 246, 252, 0.055) 0.9px, transparent 0.9px);
+            background-size: 16px 16px;
+        }
+
+        html.dark .bg-noise {
+            background-image: radial-gradient(rgba(226, 232, 240, 0.055) 0.9px, transparent 0.9px);
+        }
+
+        html.dark .text-ink { color: #f8fafc !important; }
+        html.dark .text-ink\/70,
+        html.dark .text-ink\/68,
+        html.dark .text-ink\/65,
+        html.dark .text-ink\/60,
+        html.dark .text-ink\/55,
+        html.dark .text-ink\/50,
+        html.dark .text-ink\/45,
+        html.dark .text-ink\/42,
+        html.dark .text-ink\/35 { color: rgba(248, 250, 252, 0.72) !important; }
+        
+        .bg-white,
+        .bg-white\/80,
+        .bg-white\/70,
+        .bg-white\/65,
+        .bg-white\/55,
+        .bg-white\/50,
+        html.dark .bg-white,
+        html.dark .bg-white\/80,
+        html.dark .bg-white\/70,
+        html.dark .bg-white\/65,
+        html.dark .bg-white\/55,
+        html.dark .bg-white\/50 {
+            background-color: rgba(15, 23, 42, 0.8) !important;
+        }
+        
+        /* Overrides to map the hardcoded beige utility classes into the new rich dark blue */
+        .bg-\[linear-gradient\(180deg\,\#fffaf5_0\%\,\#f1e5dc_100\%\)\] { background: linear-gradient(180deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%) !important; }
+        .bg-\[rgba\(251\,247\,242\,0\.8\)\] { background-color: rgba(17, 24, 39, 0.8) !important; }
+        .bg-\[rgba\(251\,247\,242\,0\.96\)\] { background-color: rgba(17, 24, 39, 0.96) !important; }
+        .bg-\[rgba\(255\,250\,245\,0\.62\)\] { background-color: rgba(17, 24, 39, 0.68) !important; }
+        .bg-\[rgba\(255\,250\,245\,0\.9\)\] { background-color: rgba(20, 28, 40, 0.9) !important; }
+        
+        .border-\[rgba\(114\,75\,47\,0\.12\)\],
+        .border-\[rgba\(114\,75\,47\,0\.08\)\] { border-color: rgba(56, 189, 248, 0.15) !important; }
+        
+        .shadow-\[0_18px_50px_rgba\(74\,48\,29\,0\.08\)\] { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4) !important; }
+        
+        .bg-brand\/8 { background-color: rgba(56, 189, 248, 0.14) !important; }
+        .bg-sea\/8 { background-color: rgba(129, 140, 248, 0.14) !important; }
+        .bg-brand\/10 { background-color: rgba(56, 189, 248, 0.18) !important; }
+        .bg-sea\/10 { background-color: rgba(129, 140, 248, 0.18) !important; }
+        .bg-ink { background-color: rgba(15, 23, 42, 0.9) !important; }
+        .bg-ink\/8 { background-color: rgba(248, 250, 252, 0.08) !important; }
+
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -10px, 0); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.88); opacity: 0.5; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(18px, -24px, 0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-shell::before,
+            .site-shell::after,
+            .section-reveal,
+            .section-reveal-delay,
+            .float-slow,
+            .pulse-ring,
+            .hover-lift {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#38bdf8',
+                        brandDeep: '#0284c7',
+                        sea: '#818cf8',
+                        sand: '#0f172a',
+                        ink: '#f0f6fc',
+                        mist: '#e2e8f0',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    boxShadow: {
+                        ambient: '0 24px 80px rgba(0, 0, 0, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="site-shell antialiased">
+    <div class="mesh-overlay"></div>
+
+    <div x-data="{ open: false, profileOpen: false, darkMode: document.documentElement.classList.contains('dark') }" class="min-h-screen flex flex-col">
+        <nav class="sticky top-0 z-50 border-b border-[rgba(114,75,47,0.12)] bg-[rgba(251,247,242,0.8)] backdrop-blur-xl">
+            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+                <a href="{{ url_for('index') }}" class="flex items-center gap-3">
+                    <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-mist shadow-ambient">
+                        <span class="absolute inset-0 rounded-2xl border border-white/10"></span>
+                        <span class="font-display text-lg font-bold">C</span>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="eyebrow text-brand">Campus events</div>
+                        <div class="text-sm font-extrabold tracking-[0.04em] text-ink sm:text-base">College Event Management</div>
+                    </div>
+                </a>
+
+                <div class="hidden items-center gap-8 lg:flex">
+                    <a href="{{ url_for('index') }}" class="text-sm font-semibold text-ink/70 transition hover:text-brand">Home</a>
+                    <a href="{{ url_for('all_events') }}" class="text-sm font-semibold text-ink/70 transition hover:text-brand">Events</a>
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="text-sm font-semibold text-ink/70 transition hover:text-brand">Dashboard</a>
+                        {% elif session.get('role') == 'organizer' %}
+                            <a href="{{ url_for('organizer_dashboard') }}" class="text-sm font-semibold text-ink/70 transition hover:text-brand">Dashboard</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="hidden items-center gap-3 lg:flex">
+                    <button
+                        @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode); localStorage.setItem('theme', darkMode ? 'dark' : 'light')"
+                        class="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:scale-[1.04]"
+                        :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+                        <svg x-show="!darkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0L16.95 7.05M7.05 16.95l-1.414 1.414M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <svg x-show="darkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 7 7 0 0012 21a9 9 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    {% if session.get('user_id') %}
+                        <div class="relative">
+                            <button @click="profileOpen = !profileOpen" class="glass-panel flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold text-ink">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-brand">{{ session.get('name', 'U')[:1] }}</span>
+                                <span class="max-w-[10rem] truncate">{{ session.get('name') }}</span>
+                                <svg class="h-4 w-4 text-ink/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div x-show="profileOpen" @click.away="profileOpen = false" x-transition class="surface-panel absolute right-0 mt-3 min-w-[12rem] rounded-3xl p-3" style="display: none;">
+                                <div class="mb-3 px-3 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-ink/45">{{ session.get('role') }}</div>
+                                <a href="{{ url_for('logout') }}" class="block rounded-2xl px-3 py-2 text-sm font-semibold text-danger transition hover:bg-danger/5">Sign out</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary px-8 py-3 text-[0.72rem]">Login</a>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button
+                        @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode); localStorage.setItem('theme', darkMode ? 'dark' : 'light')"
+                        class="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-2xl transition"
+                        :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+                        <svg x-show="!darkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0L16.95 7.05M7.05 16.95l-1.414 1.414M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <svg x-show="darkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 7 7 0 0012 21a9 9 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    <button @click="open = !open" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(114,75,47,0.12)] bg-white/70 text-ink">
+                    <svg x-show="!open" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                    <svg x-show="open" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="open" x-transition class="border-t border-[rgba(114,75,47,0.12)] bg-[rgba(251,247,242,0.96)] px-4 py-4 lg:hidden" style="display: none;">
+                <div class="mx-auto flex max-w-7xl flex-col gap-2">
+                    <a href="{{ url_for('index') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-ink transition hover:bg-brand/10">Home</a>
+                    <a href="{{ url_for('all_events') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-ink transition hover:bg-brand/10">Events</a>
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-ink transition hover:bg-brand/10">Dashboard</a>
+                        {% elif session.get('role') == 'organizer' %}
+                            <a href="{{ url_for('organizer_dashboard') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-ink transition hover:bg-brand/10">Dashboard</a>
+                        {% endif %}
+                        <a href="{{ url_for('logout') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-danger transition hover:bg-danger/5">Sign out</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary rounded-2xl px-4 py-3 text-[0.72rem]">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+
+        <div class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="space-y-3">
+                        {% for category, message in messages %}
+                            {% set tone = 'border-sea/20 bg-sea/8 text-sea' %}
+                            {% if category == 'danger' %}
+                                {% set tone = 'border-danger/20 bg-danger/5 text-danger' %}
+                            {% elif category == 'warning' %}
+                                {% set tone = 'border-warning/20 bg-warning/5 text-warning' %}
+                            {% elif category == 'success' %}
+                                {% set tone = 'border-success/20 bg-success/5 text-success' %}
+                            {% elif category == 'info' %}
+                                {% set tone = 'border-brand/20 bg-brand/5 text-brand' %}
+                            {% endif %}
+                            <div x-data="{ show: true }" x-show="show" class="section-reveal surface-panel relative rounded-3xl border px-5 py-4 pr-12 text-sm font-semibold {{ tone }}">
+                                {{ message }}
+                                <button @click="show = false" class="absolute right-4 top-4 text-current/70 transition hover:text-current">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <main class="flex-1">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="mt-20 border-t border-[rgba(114,75,47,0.12)] bg-[rgba(255,250,245,0.62)]">
+            <div class="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr,1fr,1fr] lg:px-8">
+                <div>
+                    <div class="eyebrow text-brand">CEMS</div>
+                    <h3 class="mt-3 max-w-sm text-2xl font-semibold text-ink">Designed to make college events feel worth attending.</h3>
+                    <p class="mt-4 max-w-md text-sm leading-7 text-ink/65">
+                        A focused platform for discovering events, coordinating organizers, and giving students a cleaner event experience across devices.
+                    </p>
+                </div>
+                <div>
+                    <div class="text-sm font-extrabold uppercase tracking-[0.18em] text-ink/45">Navigate</div>
+                    <div class="mt-4 flex flex-col gap-3 text-sm font-semibold text-ink/70">
+                        <a href="{{ url_for('index') }}" class="transition hover:text-brand">Home</a>
+                        <a href="{{ url_for('all_events') }}" class="transition hover:text-brand">Events</a>
+                        <a href="{{ url_for('login') }}" class="transition hover:text-brand">Login</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-extrabold uppercase tracking-[0.18em] text-ink/45">System</div>
+                    <p class="mt-4 text-sm leading-7 text-ink/65">
+                        College Event Management System<br>
+                        Responsive interface built for students, organizers, and admins.<br>
+                        &copy; 2026
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

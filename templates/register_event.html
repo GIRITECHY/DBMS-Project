@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Register for {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl mt-12 mb-20 section-reveal">
+    <div class="text-center mb-8">
+        <h1 class="font-display text-4xl text-ink font-bold">{{ event.event_name }}</h1>
+        <p class="mt-2 text-ink/70">Registration Form</p>
+    </div>
+
+    <div class="glass-panel rounded-3xl p-6 sm:p-10">
+        <form action="{{ url_for('register_event', event_id=event.id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            
+            <div class="space-y-2">
+                <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">Full Name</label>
+                <input type="text" name="student_name" required class="field-shell w-full rounded-2xl px-4 py-3 text-sm" placeholder="John Doe">
+            </div>
+            
+            <div class="space-y-2">
+                <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">Email Address</label>
+                <input type="email" name="email" required class="field-shell w-full rounded-2xl px-4 py-3 text-sm" placeholder="john@example.com">
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="space-y-2">
+                    <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">College Name</label>
+                    <input type="text" name="college" required class="field-shell w-full rounded-2xl px-4 py-3 text-sm" placeholder="Example Institute of Technology">
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">College Code</label>
+                    <input type="text" name="college_code" required class="field-shell w-full rounded-2xl px-4 py-3 text-sm" placeholder="EIT-123">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">Department</label>
+                <input type="text" name="department" required class="field-shell w-full rounded-2xl px-4 py-3 text-sm" placeholder="Computer Science">
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">Upload ID Proof</label>
+                <input type="file" name="id_proof" accept="image/*,.pdf" required class="field-shell w-full rounded-2xl px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-brand/10 file:text-brand hover:file:bg-brand/20">
+                <p class="text-xs text-ink/50 mt-1">College ID Card or Government ID (Image or PDF).</p>
+            </div>
+
+            {% if event.fee and event.fee > 0 %}
+            <div class="surface-panel rounded-2xl p-5 border border-sea/20 bg-sea/5">
+                <h3 class="text-sm font-bold text-sea mb-1">Registration Fee Required</h3>
+                <p class="text-2xl font-display font-bold text-ink mb-4">₹{{ "%.2f"|format(event.fee) }}</p>
+                
+                <div class="space-y-2">
+                    <label class="block text-sm font-extrabold uppercase tracking-[0.14em] text-ink/70">Upload Transaction Proof</label>
+                    <input type="file" name="transaction_proof" accept="image/*,.pdf" required class="field-shell w-full rounded-2xl px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-sea/10 file:text-sea hover:file:bg-sea/20 bg-white/50">
+                    <p class="text-xs text-ink/50 mt-1">Screenshot of payment success.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="pt-4 flex items-center justify-between gap-4">
+                <a href="{{ url_for('event_details', event_id=event.id) }}" class="text-sm font-bold text-ink/60 hover:text-ink">Cancel</a>
+                <button type="submit" class="btn btn-primary px-8">Submit Registration</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

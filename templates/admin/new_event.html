@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Event{% endblock %}
+
+{% block content %}
+<section class="px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.85fr,1.15fr]">
+        <div class="section-reveal rounded-[2.4rem] bg-[linear-gradient(180deg,#fffaf5_0%,#f1e5dc_100%)] p-7 shadow-[0_18px_50px_rgba(74,48,29,0.08)] sm:p-10">
+            <div class="eyebrow text-brand">Event creation</div>
+            <h1 class="mt-4 max-w-sm text-4xl font-semibold text-ink sm:text-5xl">Launch a new campus event.</h1>
+            <p class="mt-5 max-w-md text-sm leading-8 text-ink/68">
+                Define the event details, venue, dates, and assign an organizer to manage the registrations.
+            </p>
+
+            <div class="mt-10 space-y-4">
+                <div class="surface-panel rounded-[1.7rem] p-5">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">Metadata</div>
+                    <p class="mt-2 text-sm leading-7 text-ink/68">Set the core details like name, category, and max participants.</p>
+                </div>
+                <div class="surface-panel rounded-[1.7rem] p-5">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-sea">Ownership</div>
+                    <p class="mt-2 text-sm leading-7 text-ink/68">Assign an existing organizer so they can track registrations in their dashboard.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-reveal-delay surface-panel rounded-[2.4rem] p-6 sm:p-10">
+            <div class="eyebrow text-brand">Create event</div>
+            <h2 class="mt-3 text-3xl font-semibold text-ink">New event details</h2>
+
+            <form method="POST" action="{{ url_for('admin_events_new') }}" class="mt-8 grid gap-5">
+                <div>
+                    <label for="event_name" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Event name</label>
+                    <input id="event_name" name="event_name" type="text" required placeholder="Tech Symposium 2026" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                </div>
+                
+                <div class="grid gap-5 md:grid-cols-2">
+                    <div>
+                        <label for="category" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Category</label>
+                        <select id="category" name="category" required class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                            <option value="Technical">Technical</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Seminar">Seminar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="status" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Initial Status</label>
+                        <select id="status" name="status" required class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                            <option value="Upcoming" selected>Upcoming</option>
+                            <option value="Ongoing">Ongoing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="event_date" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Event Date & Time</label>
+                        <input id="event_date" name="event_date" type="datetime-local" required class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label for="venue" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Venue</label>
+                        <input id="venue" name="venue" type="text" placeholder="Main Auditorium" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label for="max_participants" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Max Participants</label>
+                        <input id="max_participants" name="max_participants" type="number" min="1" placeholder="100" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label for="fee" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Registration Fee (₹)</label>
+                        <input id="fee" name="fee" type="number" step="0.01" min="0" placeholder="0.00" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label for="created_by" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Assign Organizer</label>
+                        <select id="created_by" name="created_by" class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none">
+                            <option value="">-- No Organizer Yet --</option>
+                            {% for org in organizers %}
+                                <option value="{{ org.id }}">{{ org.name }} - {{ org.department }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-ink/45">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Brief details about the event..." class="field-shell w-full rounded-2xl px-4 py-3.5 text-sm outline-none"></textarea>
+                </div>
+
+                <div class="mt-4 flex gap-4">
+                    <button type="submit" class="btn btn-primary flex-1">
+                        Save Event
+                    </button>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-soft flex-none">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
